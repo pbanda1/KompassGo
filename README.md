@@ -80,6 +80,28 @@ Smjer ovisnosti: **kontroler → servis → dao → baza**. Kontroler ne piše S
 - Prije pull requesta lokalno mora proći `mvn verify`.
 - Nakon merga grana se briše, a zadatak se u Jiri pomiče u **Done**.
 
+## Oblikovni obrasci
+
+Svaki član tima u svom dijelu projekta koristi po jedan kreacijski, strukturni i ponašajni obrazac.
+
+### Procjena vremena putovanja (SCRUM-79), Karla Atlija
+
+`TravelService` za dvije lokacije i način prijevoza vraća udaljenost, procijenjeno vrijeme i vrijeme dolaska.
+Koordinate adresa dohvaća s OpenStreetMap Nominatim servisa. Koristit će ga generator rasporeda (E3).
+
+| Obrazac | Vrsta | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|---|
+| **Builder** | kreacijski | `model/value/TravelEstimate` (`TravelEstimate.Builder`) | Rezultat procjene ima šest podataka, a vrijeme polaska je neobavezno. Konstruktor sa šest parametara lako se pobrka. | Objekt se slaže imenovanim koracima, a `build()` provjerava da su obavezni podaci postavljeni. Gotov objekt je nepromjenjiv. |
+| **Adapter** | strukturni | `adapter/NominatimGeoLocatorAdapter` | Nominatim odgovara svojim XML formatom, a naš kod očekuje `Coordinates` preko sučelja `GeoLocator`. | Prevodi tuđe sučelje u naše. Zamjena servisa (npr. Google Maps) znači novi adapter, a `TravelService` se ne mijenja. |
+| **Proxy** | strukturni | `proxy/CachingGeoLocatorProxy` | Nominatim dopušta 1 zahtjev u sekundi, svaki traje, a bez interneta ništa ne radi. | Ima isto sučelje kao adapter i stoji ispred njega. Pamti pronađene adrese, pa se servis pita jednom po adresi, a već korištene lokacije rade i bez interneta. |
+| **Strategy** | ponašajni | `_interface/TravelTimeStrategy`, `strategy/WalkingStrategy`, `BicycleStrategy`, `PublicTransportStrategy`, `CarStrategy` | Vrijeme putovanja računa se drukčije za svaki način prijevoza. | Svaki način je zasebna klasa s istim sučeljem. `TravelService` bira strategiju prema `TravelMode`, bez `switch`-a, a novi način prijevoza je nova klasa. |
+
+Spajanje svih dijelova je na jednom mjestu, u `TravelService.createDefault()`. Testovi koriste lažne implementacije (lambde), pa rade bez interneta.
+
+**Kako isprobati:** pokreni aplikaciju na ekranu Lokacije i klikni **Vrijeme putovanja** (privremeni dijalog, SCRUM-86):
+
+    mvnw javafx:run "-Djavafx.args=--start=location-view"
+
 ## Tim
 
 KompassGo Team: Pino Banda, Karla Atlija, Iva Miloš, Andrej Vladimir Bučko

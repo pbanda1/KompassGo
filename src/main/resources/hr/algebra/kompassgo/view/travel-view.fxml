@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    TEMPORARY demo dialog (SCRUM-86): travel time between two of the user's locations.
+    Opened from the Lokacije screen. Remove together with TravelController
+    once the schedule generator (E3) uses TravelService.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="hr.algebra.kompassgo.controller.TravelController"
+      stylesheets="@styles.css"
+      styleClass="dialog-pane"
+      spacing="16.0" prefWidth="420.0">
+    <children>
+        <Label text="Vrijeme putovanja" styleClass="dialog-title"/>
+        <Label text="Procjena prema adresama lokacija i načinu prijevoza."
+               styleClass="caption" wrapText="true"/>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Od" styleClass="field-label"/>
+                <ComboBox fx:id="fromCombo" promptText="Odaberi lokaciju" maxWidth="Infinity"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Do" styleClass="field-label"/>
+                <ComboBox fx:id="toCombo" promptText="Odaberi lokaciju" maxWidth="Infinity"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Način prijevoza" styleClass="field-label"/>
+                <ComboBox fx:id="modeCombo" maxWidth="Infinity"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Polazak (neobavezno)" styleClass="field-label"/>
+                <TextField fx:id="departureField" promptText="npr. 14:00"/>
+            </children>
+        </VBox>
+
+        <Label fx:id="errorLabel" styleClass="error-label"
+               visible="false" managed="false" wrapText="true"/>
+        <Label fx:id="resultLabel" styleClass="section-title"
+               visible="false" managed="false" wrapText="true"/>
+
+        <Button fx:id="calculateButton" text="Izračunaj" styleClass="button-primary"
+                defaultButton="true" onAction="#onCalculate"/>
+    </children>
+</VBox>
