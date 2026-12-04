@@ -74,6 +74,12 @@ public class TravelController {
         Location from = fromCombo.getValue();
         Location to = toCombo.getValue();
         TravelMode mode = modeCombo.getValue();
+
+        if (from != null && to != null && from.getId() == to.getId()) {
+            showError("Odaberi dvije različite lokacije.");
+            return;
+        }
+
         LocalDateTime departure;
         try {
             departure = parseDeparture(departureField.getText());
