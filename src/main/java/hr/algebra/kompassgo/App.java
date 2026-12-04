@@ -27,7 +27,11 @@ public class App extends Application {
         config.setWidth((int) screen.getWidth());
         config.setHeight((int) screen.getHeight());
 
-        Parent root = FXMLLoader.load(App.class.getResource("view/register-view.fxml"));
+        // First screen: registration by default. During development another screen can be opened
+        // without changing this file, e.g.: mvnw javafx:run "-Djavafx.args=--start=location-view"
+        String startView = getParameters().getNamed().getOrDefault("start", "register-view");
+        Parent root = FXMLLoader.load(App.class.getResource("view/" + startView + ".fxml"));
+
         Scene scene = new Scene(root, config.getWidth(), config.getHeight());
 
         stage.setTitle("KompassGo");
