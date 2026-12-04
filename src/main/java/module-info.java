@@ -2,6 +2,7 @@ module hr.algebra.kompassgo {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires java.net.http;
     requires com.h2database;
     requires jbcrypt;
     requires java.xml;
