@@ -18,6 +18,15 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import hr.algebra.kompassgo.App;
+import hr.algebra.kompassgo.service.TravelService;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
 
 // M2-03 Lokacije: add, edit and delete the user's locations (SCRUM-78)
 public class LocationController {
@@ -28,6 +37,9 @@ public class LocationController {
     private static final int CURRENT_USER_ID = 2; // Ana Horvat from seedDB.sql
 
     private final LocationService service = LocationService.createDefault();
+
+    // TEMPORARY (SCRUM-86): kept here so its address cache lives as long as this screen
+    private final TravelService travelService = TravelService.createDefault();
 
     @FXML private TableView<Location> locationTable;
     @FXML private TableColumn<Location, String> nameColumn;
@@ -95,6 +107,28 @@ public class LocationController {
     @FXML
     private void onCancel() {
         clearForm();
+    }
+
+
+    // TEMPORARY (SCRUM-86): opens the travel time demo dialog
+    @FXML
+    private void onOpenTravel() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("view/travel-view.fxml"));
+            Parent root = loader.load();
+            TravelController controller = loader.getController();
+            controller.init(service.getLocationsForUser(CURRENT_USER_ID), travelService);
+
+            Stage stage = new Stage();
+            stage.setTitle("Vrijeme putovanja");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(locationTable.getScene().getWindow());
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+        } catch (IOException e) {
+            log.error("Could not open the travel dialog", e);
+            showError("Prozor za putovanje nije moguće otvoriti.");
+        }
     }
 
     private void refreshTable() {

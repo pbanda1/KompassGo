@@ -46,7 +46,15 @@
             <children>
 
                 <!-- Naslov -->
-                <Label text="Lokacije" styleClass="screen-title"/>
+                <HBox alignment="CENTER_LEFT">
+                    <children>
+                        <Label text="Lokacije" styleClass="screen-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <!-- TEMPORARY (SCRUM-86): opens the travel time demo dialog -->
+                        <Button text="Vrijeme putovanja" styleClass="button-secondary"
+                                onAction="#onOpenTravel"/>
+                    </children>
+                </HBox>
 
                 <!-- Tablica lokacija -->
                 <TableView fx:id="locationTable" prefHeight="260.0">
