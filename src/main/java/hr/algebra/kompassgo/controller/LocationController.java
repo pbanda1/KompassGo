@@ -99,6 +99,7 @@ public class LocationController {
 
     private void refreshTable() {
         locationTable.setItems(FXCollections.observableArrayList(service.getLocationsForUser(CURRENT_USER_ID)));
+        locationTable.refresh();
         clearForm();
     }
 
