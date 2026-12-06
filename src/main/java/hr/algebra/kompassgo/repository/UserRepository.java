@@ -1,6 +1,6 @@
 package hr.algebra.kompassgo.repository;
 
-import hr.algebra.kompassgo._interface.ICrud;
+import hr.algebra.kompassgo._interface.IUserRepository;
 import hr.algebra.kompassgo.exception.RepositoryException;
 import hr.algebra.kompassgo.model.entity.User;
 import hr.algebra.kompassgo.util.DatabaseUtility;
@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public final class UserRepository implements ICrud<User, Integer> {
+public final class UserRepository implements IUserRepository {
 
     private static final Logger log = LoggerFactory.getLogger(UserRepository.class);
     private static final UserRepository INSTANCE = new UserRepository();
@@ -52,6 +52,7 @@ public final class UserRepository implements ICrud<User, Integer> {
     }
 
 
+    @Override
     public boolean existsByEmail(String email) {
         try (PreparedStatement ps = DatabaseUtility.getConnection().prepareStatement(EXISTS_BY_EMAIL)) {
             ps.setString(1, email.trim());
@@ -102,6 +103,7 @@ public final class UserRepository implements ICrud<User, Integer> {
         return Optional.empty();
     }
 
+    @Override
     public Optional<User> findByEmail(String email) {
         if (email == null || email.isBlank()) {
             return Optional.empty();
