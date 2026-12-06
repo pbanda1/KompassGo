@@ -117,3 +117,16 @@ Documentation/            # DoD, DoR, module development workflow
 - Every commit message starts with the Jira key, e.g. `SCRUM-7 add registration form`.
 - Open a pull request to `main`; CI must be green and at least 1 team member must approve it.
 - See [Documentation/ModuleDevelopmentWorkflow.md](Documentation/ModuleDevelopmentWorkflow.md), [Definition of Done](Documentation/DefinitionOfDone.md) and [Definition of Ready](Documentation/DefinitionOfReady.md).
+
+## Design patterns
+
+### Travel time estimate (SCRUM-79), Karla Atlija
+
+| Pattern | Type | Class | Why |
+|---|---|---|---|
+| **Builder** | creational | `model/value/TravelEstimate` | Six values, departure is optional; `build()` checks the required ones. |
+| **Adapter** | structural | `adapter/NominatimGeoLocatorAdapter` | Translates Nominatim XML into our `GeoLocator` interface. |
+| **Proxy** | structural | `proxy/CachingGeoLocatorProxy` | Caches coordinates: Nominatim allows 1 request/s, cached places work offline. |
+| **Strategy** | behavioral | `strategy/*Strategy` | One class per travel mode; `TravelService` picks it by `TravelMode`. |
+
+Try it: `mvnw javafx:run "-Djavafx.args=--start=location-view"`, then **Vrijeme putovanja**.
