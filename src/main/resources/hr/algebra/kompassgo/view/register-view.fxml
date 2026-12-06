@@ -113,7 +113,8 @@
                         <!-- Akcije -->
                         <HBox spacing="16.0" alignment="CENTER_LEFT">
                             <children>
-                                <Button fx:id="registerButton" text="Registriraj se" styleClass="button-primary"/>
+                                <Button fx:id="registerButton" text="Registriraj se" styleClass="button-primary"
+                                        onAction="#onRegister" defaultButton="true"/>
                                 <Hyperlink fx:id="loginLink" text="Već imate račun? Prijava"
                                            styleClass="link-inline"/>
                             </children>
