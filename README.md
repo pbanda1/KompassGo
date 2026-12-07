@@ -120,6 +120,42 @@ Spajanje je na jednom mjestu, u `AccountFacade.createDefault()`, a `SessionLogLi
 
     mvnw javafx:run
 
+### Unos i uređivanje aktivnosti (SCRUM-95), Iva Miloš
+
+`ActivityService` sprema i dohvaća studentove aktivnosti. Ekran **Aktivnosti** je popis s M2-01,
+a gumb „Nova aktivnost“ i „Odaberi“ otvaraju obrazac u zasebnom prozoru. Obrazac spaja M2-02
+(naziv, trajanje, lokacija), M2-04 (kada se aktivnost smije izvršiti) i M2-05 (prioritet, rok,
+obveznost) — u wireframeu su to tri koraka, ali svi nose isto zaglavlje „Učenje za kolokvij ·
+120 min“, dakle popunjavaju jednu aktivnost. Link „Lokacija nije na popisu?“ otvara postojeći
+ekran lokacija, pa se obrazac ne mora napustiti.
+Aktivnosti će koristiti generator rasporeda (E3) zajedno s procjenom vremena putovanja.
+
+| Obrazac | Vrsta | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|---|
+| **Builder** | kreacijski | `model/entity/Activity` (`Activity.Builder`) | Aktivnost se u wireframeu slaže kroz tri ekrana: M2-02 unese naziv, trajanje i lokaciju, M2-04 doda termin, M2-05 prioritet, rok i obveznost. Od devet polja tri su neobavezna, pa je konstruktor izgledao kao `new Activity(0, 2, null, "Učenje", 120, false, null, "HIGH", false, null)`. | Objekt se slaže imenovanim koracima i nastaje tek kad je potpun. `build()` odbija aktivnost bez korisnika, naziva ili trajanja, a `isFixed` izvodi iz toga je li zadano vrijeme početka — pa fiksnu aktivnost bez vremena **nije moguće napraviti**. To je isto pravilo koje čuva `CK_Activity_IsFixed` u bazi, samo provjereno prije odlaska u bazu. |
+| **Decorator** | strukturni | `repository/LoggingActivityRepository` | Mjerenje koliko traju upiti prema bazi je presječna briga: mora biti oko svakog poziva, ali nije posao repozitorija. Ubačeno unutra, miješa se sa SQL-om i ne da se ugasiti. | Klasa implementira `IActivityRepository` i drži drugi `IActivityRepository`, pa se omata oko pravog: `new LoggingActivityRepository(new ActivityRepository())`. `ActivityService` ne zna da je omotan, a mjerenje se makne brisanjem omotača u `createDefault()`. |
+| **Strategy** | ponašajni | `_interface/SchedulingPreference`, `strategy/FixedTimeStrategy`, `strategy/FlexibleStrategy` | Wireframe M2-04 „Kada se aktivnost smije izvršiti“ nudi izbor: fiksni termin s točnim datumom i vremenom, ili aktivnost koju sustav sam smješta. Bez obrasca bi svako mjesto koje barata terminom imalo `if (isFixed)`. | Svaki izbor je zasebna klasa iza istog sučelja. `describe()` ispisuje stupac „Termin“ na M2-01 („Fiksno, 07.12. u 08:00“ ili „Fleksibilno, do 10.12.2026.“), a `canStartAt()` je ono što će generator rasporeda pitati prije nego aktivnost ubaci u termin. |
+
+**Što još nije tu.** Treća opcija s M2-04 — dopušteni intervali s vremenima Od/Do i odabranim
+danima — traži tri nova stupca na tablici `Activity`, pa je ostavljena za kasnije. Kad dođe, to je
+jedna nova klasa `AllowedIntervalsStrategy`; ni servis ni ekran se ne mijenjaju. Zato i jest Strategy.
+
+**Decorator ili Proxy.** Oba omataju objekt i zadržavaju mu sučelje. Proxy odlučuje **hoće li**
+poziv uopće doći do originala — `CachingGeoLocatorProxy` vrati zapamćenu koordinatu i Nominatim ne
+pita. `LoggingActivityRepository` ne mijenja što se događa: svaki poziv prođe točno jednom i samo
+dobije mjerenje okolo.
+
+**Validacija** koristi postojeće sučelje `ValidationRule<T>` uvedeno uz lokacije, s pet pravila
+(naziv obavezan, najviše 150 znakova, trajanje između jedne minute i 24 sata, fiksna aktivnost ima
+vrijeme početka, početak nije nakon roka). Apstrakcija je ponovno iskorištena umjesto da se piše nova.
+
+Spajanje je na jednom mjestu, u `ActivityService.createDefault()`. Testovi koriste
+`InMemoryActivityRepository` i rade bez baze, jer repozitorij ulazi kroz konstruktor.
+
+**Kako isprobati:**
+
+    mvnw.cmd javafx:run "-Djavafx.args=--start=activity-view"
+
 ## Tim
 
 KompassGo Team: Pino Banda, Karla Atlija, Iva Miloš, Andrej Vladimir Bučko
