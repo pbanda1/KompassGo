@@ -2,6 +2,8 @@ package hr.algebra.kompassgo.controller;
 
 import hr.algebra.kompassgo.exception.EmailAlreadyExistsException;
 import hr.algebra.kompassgo.exception.RepositoryException;
+import hr.algebra.kompassgo.facade.AccountFacade;
+import hr.algebra.kompassgo.facade.RegistrationResult;
 import hr.algebra.kompassgo.model.entity.User;
 import hr.algebra.kompassgo.service.UserService;
 import hr.algebra.kompassgo.validation.RegistrationForm;
@@ -40,8 +42,7 @@ public class RegisterController {
     @FXML private Button registerButton;
     @FXML private Hyperlink loginLink;
 
-    private final RegistrationValidator validator = new RegistrationValidator();
-    private final UserService userService = UserService.getInstance();
+   private final AccountFacade accountFacade = AccountFacade.createDefault();
 
     // which label shows the message for which field
     private final Map<RegistrationField, Label> errorLabels = new EnumMap<>(RegistrationField.class);
@@ -69,20 +70,17 @@ public class RegisterController {
                 passwordField.getText(),
                 repeatPasswordField.getText());
 
-        // 1. field validation: show every message under its field, keep what the user typed
-        Map<RegistrationField, String> errors = validator.validate(form);
-        if (!errors.isEmpty()) {
-            errors.forEach(this::showError);
-            return;
-        }
 
-        // 2. save through the service (it hashes the password and checks the e-mail)
+
         try {
-            User user = userService.register(form.firstName(), form.lastName(), form.email(), form.password());
-            showInfo("Registracija uspješna. Dobrodošli, " + user.getFirstName() + "!");
+            RegistrationResult result = accountFacade.register(form);
+            if (!result.isSuccess()) {
+                // show every message under its field, keep what the user typed
+                result.errors().forEach(this::showError);
+                return;
+            }
+            showInfo("Registracija uspješna. Dobrodošli, " + result.user().getFirstName() + "!");
             clearForm();
-        } catch (EmailAlreadyExistsException e) {
-            showError(RegistrationField.EMAIL, "Račun s ovim e-mailom već postoji.");
         } catch (RepositoryException e) {
             log.error("Registration failed", e);
             showAlert(Alert.AlertType.ERROR, "Registracija nije uspjela. Pokušajte ponovno.");
