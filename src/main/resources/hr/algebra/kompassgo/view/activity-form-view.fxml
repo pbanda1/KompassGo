@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    M2-02 Nova aktivnost + M2-04 Kada se aktivnost smije izvrsiti + M2-05 Prioritet i rok
+    (SCRUM-103)
+
+    Opened as its own window from the activity list. The wireframe draws these as three
+    steps, but all three carry the same header line ("Ucenje za kolokvij - 120 min"),
+    so they fill in one activity; here they are three sections of one form.
+
+    M2-04's third option, allowed intervals with from/to times and weekdays, is missing
+    on purpose: the Activity table has no columns for it.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="hr.algebra.kompassgo.controller.ActivityFormController"
+      stylesheets="@styles.css"
+      styleClass="content" spacing="16.0" prefWidth="520.0">
+
+    <fx:define>
+        <ToggleGroup fx:id="scheduleToggleGroup"/>
+    </fx:define>
+
+    <children>
+
+        <Label fx:id="formTitleLabel" text="Nova aktivnost" styleClass="screen-title"/>
+
+        <!-- ===================== M2-02: naziv, trajanje, lokacija ==================== -->
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Naziv" styleClass="field-label"/>
+                <TextField fx:id="nameField" promptText="npr. Učenje za kolokvij"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Trajanje (min)" styleClass="field-label"/>
+                <TextField fx:id="durationField" promptText="120"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Lokacija" styleClass="field-label"/>
+                <ComboBox fx:id="locationComboBox" promptText="Bilo gdje" maxWidth="Infinity"/>
+                <!-- M2-02: opens the locations screen so the user does not have to leave the form -->
+                <Hyperlink fx:id="newLocationLink" text="Lokacija nije na popisu? Dodaj novu lokaciju"
+                           styleClass="link-inline" onAction="#onAddLocation"/>
+            </children>
+        </VBox>
+
+        <!-- ============== M2-04: kada se aktivnost smije izvrsiti =============== -->
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Kada se aktivnost smije izvršiti" styleClass="section-title"/>
+                <RadioButton fx:id="fixedRadio" text="Fiksni termin – točan datum i vrijeme"
+                             toggleGroup="$scheduleToggleGroup"/>
+                <HBox fx:id="fixedTimeBox" spacing="12.0">
+                    <children>
+                        <DatePicker fx:id="startDatePicker" prefWidth="200.0"/>
+                        <TextField fx:id="startTimeField" promptText="08:00" prefWidth="100.0"/>
+                    </children>
+                </HBox>
+                <RadioButton fx:id="flexibleRadio" text="Fleksibilno – sustav bira termin"
+                             toggleGroup="$scheduleToggleGroup" selected="true"/>
+            </children>
+        </VBox>
+
+        <!-- =================== M2-05: prioritet, rok, obveznost ================== -->
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Prioritet i rok" styleClass="section-title"/>
+                <Label text="Prioritet" styleClass="field-label"/>
+                <ComboBox fx:id="priorityComboBox" maxWidth="Infinity"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="6.0">
+            <children>
+                <Label text="Rok izvršenja" styleClass="field-label"/>
+                <DatePicker fx:id="deadlinePicker" prefWidth="200.0"/>
+            </children>
+        </VBox>
+
+        <VBox spacing="4.0">
+            <children>
+                <CheckBox fx:id="mandatoryCheckBox" text="Obvezna aktivnost" selected="true"/>
+                <Label text="Obvezne aktivnosti koje sustav ne uspije rasporediti prikazuju se s razlogom."
+                       styleClass="caption" wrapText="true"/>
+            </children>
+        </VBox>
+
+        <Label fx:id="errorLabel" styleClass="error-label"
+               visible="false" managed="false" wrapText="true"/>
+
+        <!-- Akcije: Obrisi se vidi samo kod uredivanja -->
+        <HBox spacing="12.0" alignment="CENTER_LEFT">
+            <children>
+                <Button text="Spremi" styleClass="button-primary"
+                        defaultButton="true" onAction="#onSave"/>
+                <Button fx:id="deleteButton" text="Obriši" styleClass="button-secondary"
+                        visible="false" managed="false" onAction="#onDelete"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Odustani" styleClass="button-secondary"
+                        cancelButton="true" onAction="#onCancel"/>
+            </children>
+        </HBox>
+
+    </children>
+
+</VBox>
