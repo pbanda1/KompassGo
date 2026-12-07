@@ -102,6 +102,24 @@ Spajanje svih dijelova je na jednom mjestu, u `TravelService.createDefault()`. T
 
     mvnw javafx:run "-Djavafx.args=--start=location-view"
 
+
+### Korisnički račun (SCRUM-89), Pino Banda
+
+`AccountFacade` registrira i prijavljuje korisnika, a `UserSession` pamti tko je prijavljen u cijeloj aplikaciji.
+Lozinke se hashiraju s BCryptom u `UserService`, a podaci se spremaju preko `IUserRepository`. Ekran registracije (M1-01) koristi samo fasadu.
+
+| Obrazac | Vrsta | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|---|
+| **Singleton** | kreacijski | `session/UserSession` | Svi ekrani moraju vidjeti istog prijavljenog korisnika. Kad bi svaki ekran čuvao svoju kopiju, nakon odjave bi neki i dalje prikazivao starog korisnika. | Postoji točno jedna sesija s jednom pristupnom točkom `getInstance()`. Holder idiom je lijen i thread-safe bez `synchronized`. |
+| **Facade** | strukturni | `facade/AccountFacade` (`RegistrationResult`) | Registracija treba tri dijela ispravnim redom: `RegistrationValidator`, `UserService` (duplikat e-maila, hash, spremanje) i `UserSession`. Isto bi se ponavljalo na ekranima prijave i profila. | Ekran zove jednu metodu (`register`, `login`, `logout`) i ne zna redoslijed ni iznimke iza nje. Dijelovi iza fasade i dalje se mogu koristiti zasebno. |
+| **Observer** | ponašajni | `_interface/SessionListener`, `session/UserSession`, `session/SessionLogListener` | Na prijavu i odjavu treba reagirati više dijelova aplikacije (log, a kasnije glavni ekran i učitavanje lokacija). Kad bi ih `UserSession` zvao izravno, ovisio bi o svima njima. | `UserSession` samo obavijesti prijavljene slušatelje. Nova reakcija na prijavu je nova klasa koja implementira `SessionListener`, a sesija se ne mijenja. |
+
+Spajanje je na jednom mjestu, u `AccountFacade.createDefault()`, a `SessionLogListener` se prijavljuje u `App.init()`. Testovi (`UserSessionTest`, `AccountFacadeTest`) koriste repozitorij u memoriji, pa rade bez baze.
+
+**Kako isprobati:** pokreni aplikaciju, registriraj novog korisnika i u konzoli provjeri red `User logged in: ...` (zapisao ga je observer):
+
+    mvnw javafx:run
+
 ## Tim
 
 KompassGo Team: Pino Banda, Karla Atlija, Iva Miloš, Andrej Vladimir Bučko

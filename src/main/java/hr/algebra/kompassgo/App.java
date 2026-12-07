@@ -1,6 +1,8 @@
 package hr.algebra.kompassgo;
 
 import hr.algebra.kompassgo.poco.AppConfig;
+import hr.algebra.kompassgo.session.SessionLogListener;
+import hr.algebra.kompassgo.session.UserSession;
 import hr.algebra.kompassgo.util.AppConfigUtility;
 import hr.algebra.kompassgo.util.DatabaseUtility;
 import javafx.application.Application;
@@ -17,6 +19,7 @@ public class App extends Application {
     public void init() throws Exception {
 
         DatabaseUtility.init();
+        UserSession.getInstance().addListener(new SessionLogListener());
     }
 
     @Override
