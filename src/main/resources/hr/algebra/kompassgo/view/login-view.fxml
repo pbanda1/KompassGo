@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="hr.algebra.kompassgo.controller.LoginController"
+            stylesheets="@styles.css"
+            prefWidth="1280.0" prefHeight="800.0">
+
+    <!-- ============================ Nav / Header ============================ -->
+    <top>
+        <HBox styleClass="nav-header" alignment="CENTER_LEFT">
+            <children>
+                <Label text="KompassGo" styleClass="nav-brand"/>
+                <Region HBox.hgrow="ALWAYS"/>
+            </children>
+        </HBox>
+    </top>
+
+    <!-- ============================== Sadrzaj =============================== -->
+    <center>
+        <VBox styleClass="content" spacing="20.0">
+            <children>
+
+                <HBox alignment="CENTER_LEFT">
+                    <children>
+                        <Label text="Prijava" styleClass="screen-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                    </children>
+                </HBox>
+
+                <VBox spacing="16.0" prefWidth="420.0" maxWidth="420.0">
+                    <children>
+
+                        <!-- Polje / E-mail -->
+                        <VBox spacing="6.0">
+                            <children>
+                                <Label text="E-mail" styleClass="field-label"/>
+                                <TextField fx:id="emailField" promptText="ime.prezime@algebra.hr"/>
+                            </children>
+                        </VBox>
+
+                        <!-- Polje / Lozinka -->
+                        <VBox spacing="6.0">
+                            <children>
+                                <Label text="Lozinka" styleClass="field-label"/>
+                                <PasswordField fx:id="passwordField"/>
+                            </children>
+                        </VBox>
+
+                        <!-- one message for the whole form: wrong e-mail or password -->
+                        <Label fx:id="errorLabel" styleClass="error-label"
+                               visible="false" managed="false" wrapText="true"/>
+
+                        <!-- Akcije -->
+                        <HBox spacing="16.0" alignment="CENTER_LEFT">
+                            <children>
+                                <Button fx:id="loginButton" text="Prijavi se" styleClass="button-primary"
+                                        onAction="#onLogin" defaultButton="true"/>
+                                <Hyperlink fx:id="registerLink" text="Nemate račun? Registracija"
+                                           styleClass="link-inline" onAction="#onOpenRegister"/>
+                            </children>
+                        </HBox>
+
+                    </children>
+                </VBox>
+
+            </children>
+        </VBox>
+    </center>
+
+</BorderPane>

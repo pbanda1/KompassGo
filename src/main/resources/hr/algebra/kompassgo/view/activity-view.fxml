@@ -20,6 +20,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.Hyperlink?>
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="hr.algebra.kompassgo.controller.ActivityController"
@@ -31,10 +32,13 @@
         <HBox styleClass="nav-header" alignment="CENTER_LEFT" spacing="24.0">
             <children>
                 <Label text="KompassGo" styleClass="nav-brand"/>
+                <Label fx:id="userLabel" styleClass="nav-user"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label text="Aktivnosti" styleClass="nav-item-active"/>
                 <Label text="Raspored" styleClass="nav-item"/>
                 <Label text="Profil" styleClass="nav-item"/>
+                <Hyperlink fx:id="logoutLink" text="Odjava" styleClass="link-inline"
+                           onAction="#onLogout"/>
             </children>
         </HBox>
     </top>

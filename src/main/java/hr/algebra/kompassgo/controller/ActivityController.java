@@ -3,11 +3,14 @@ package hr.algebra.kompassgo.controller;
 import hr.algebra.kompassgo.App;
 import hr.algebra.kompassgo._interface.SchedulingPreference;
 import hr.algebra.kompassgo.exception.RepositoryException;
+import hr.algebra.kompassgo.facade.AccountFacade;
 import hr.algebra.kompassgo.model.entity.Activity;
 import hr.algebra.kompassgo.model.entity.Location;
+import hr.algebra.kompassgo.model.entity.User;
 import hr.algebra.kompassgo.service.ActivityService;
 import hr.algebra.kompassgo.service.LocationService;
 import hr.algebra.kompassgo.session.UserSession;
+import hr.algebra.kompassgo.util.ViewNavigator;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -46,6 +49,7 @@ public class ActivityController {
 
     private final ActivityService service = ActivityService.createDefault();
     private final LocationService locationService = LocationService.createDefault();
+    @FXML private Label userLabel ;
 
     @FXML private TableView<Activity> activityTable;
     @FXML private TableColumn<Activity, String> nameColumn;
@@ -55,11 +59,16 @@ public class ActivityController {
     @FXML private TableColumn<Activity, String> priorityColumn;
     @FXML private TableColumn<Activity, Void> actionColumn;
     @FXML private Label errorLabel;
+    @FXML private Hyperlink logoutLink;
 
     private List<Location> locations = List.of();
 
     @FXML
     private void initialize() {
+
+        userLabel.setText(UserSession.getInstance().getCurrentUser()
+                .map(User::getFullName)
+                .orElse("Demo korisnik"));
         nameColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getName()));
         durationColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getDurationMin() + " min"));
@@ -144,6 +153,11 @@ public class ActivityController {
     private void hideError() {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
+    }
+
+    @FXML private void onLogout() {
+        AccountFacade.createDefault().logout();
+        ViewNavigator.show(logoutLink, "login-view");
     }
 
     // Table cell with an "Odaberi" link, as in the wireframe's "Akcija" column

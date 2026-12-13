@@ -7,13 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-// Remembers who is logged in (SCRUM-8).
-//
-// Singleton (creational pattern): the whole application must see the same logged-in user.
-// If every screen kept its own copy, one screen would still show the old user after logout.
-//
-// Observer (behavioral pattern): this class is the "subject". It keeps a list of SessionListener
-// observers and notifies them on login and logout, so it does not call screens or services directly.
+
 public final class UserSession {
 
    //////OBSERVER//////
@@ -21,7 +15,7 @@ public final class UserSession {
 
     private User currentUser;
 
-
+    ////SINGLETON////////////
     private UserSession() {
     }
 
