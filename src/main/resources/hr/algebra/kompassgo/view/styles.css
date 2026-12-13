@@ -54,7 +54,11 @@
     -fx-text-fill: #1C1E21;
     -fx-cursor: hand;
 }
-
+.nav-user {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #310369;
+}
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
 /* ------------------------------------------------------------------ */
@@ -156,7 +160,7 @@
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: #FFFFFF;
-    -fx-background-color: #3C4046;
+    -fx-background-color: #270662;
     -fx-background-radius: 6;
     -fx-border-color: #D7DBE0;
     -fx-border-width: 1;
@@ -177,7 +181,7 @@
 .button-secondary {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1C1E21;
+    -fx-text-fill: #1d025f;
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 6;
     -fx-border-color: #D7DBE0;

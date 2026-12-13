@@ -32,7 +32,7 @@ public class App extends Application {
 
         // First screen: registration by default. During development another screen can be opened
         // without changing this file, e.g.: mvnw javafx:run "-Djavafx.args=--start=location-view"
-        String startView = getParameters().getNamed().getOrDefault("start", "register-view");
+        String startView = getParameters().getNamed().getOrDefault("start", "login-view");
         Parent root = FXMLLoader.load(App.class.getResource("view/" + startView + ".fxml"));
 
         Scene scene = new Scene(root, config.getWidth(), config.getHeight());

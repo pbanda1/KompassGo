@@ -6,6 +6,7 @@ import hr.algebra.kompassgo.facade.AccountFacade;
 import hr.algebra.kompassgo.facade.RegistrationResult;
 import hr.algebra.kompassgo.model.entity.User;
 import hr.algebra.kompassgo.service.UserService;
+import hr.algebra.kompassgo.util.ViewNavigator;
 import hr.algebra.kompassgo.validation.RegistrationForm;
 import hr.algebra.kompassgo.validation.RegistrationValidator;
 import hr.algebra.kompassgo.model.enums.RegistrationField;
@@ -70,8 +71,6 @@ public class RegisterController {
                 passwordField.getText(),
                 repeatPasswordField.getText());
 
-
-
         try {
             RegistrationResult result = accountFacade.register(form);
             if (!result.isSuccess()) {
@@ -85,6 +84,10 @@ public class RegisterController {
             log.error("Registration failed", e);
             showAlert(Alert.AlertType.ERROR, "Registracija nije uspjela. Pokušajte ponovno.");
         }
+    }
+
+    @FXML private void onOpenLogin() {
+        ViewNavigator.show(loginLink, "login-view");
     }
 
     private void showError(RegistrationField field, String message) {
