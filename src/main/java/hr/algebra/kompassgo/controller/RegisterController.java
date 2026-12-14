@@ -43,7 +43,17 @@ public class RegisterController {
     @FXML private Button registerButton;
     @FXML private Hyperlink loginLink;
 
-   private final AccountFacade accountFacade = AccountFacade.createDefault();
+    private final AccountFacade accountFacade;
+
+    // FXMLLoader calls this one: the application uses the real database and session
+    public RegisterController() {
+        this(AccountFacade.createDefault());
+    }
+
+    // tests pass a mock AccountFacade (dependency injection through the constructor)
+    public RegisterController(AccountFacade accountFacade) {
+        this.accountFacade = accountFacade;
+    }
 
     // which label shows the message for which field
     private final Map<RegistrationField, Label> errorLabels = new EnumMap<>(RegistrationField.class);
