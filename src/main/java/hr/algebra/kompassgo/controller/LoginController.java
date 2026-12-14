@@ -27,7 +27,17 @@ public class LoginController {
     @FXML private Hyperlink registerLink;
 
     // Facade: login checks the password (BCrypt) and starts the UserSession in one call
-    private final AccountFacade accountFacade = AccountFacade.createDefault();
+    private final AccountFacade accountFacade;
+
+    // FXMLLoader calls this one: the application uses the real database and session
+    public LoginController() {
+        this(AccountFacade.createDefault());
+    }
+
+    // tests pass a mock AccountFacade (dependency injection through the constructor)
+    public LoginController(AccountFacade accountFacade) {
+        this.accountFacade = accountFacade;
+    };
 
     @FXML
     private void initialize() {

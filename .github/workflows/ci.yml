@@ -19,7 +19,25 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Build and test
+      # TestFX testovi otvaraju prave JavaFX prozore. GitHub runner nema ekran,
+      # pa xvfb-run pokrece virtualni ekran (Xvfb) samo za vrijeme builda.
+      - name: Build, test and coverage
         run: |
           chmod +x mvnw
-          ./mvnw -B verify
+          xvfb-run --auto-servernum ./mvnw -B verify
+
+      # HTML izvjestaj pokrivenosti (JaCoCo) i izvjestaji testova (Surefire)
+      # mogu se skinuti na stranici pokretanja: Actions -> run -> Artifacts
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
