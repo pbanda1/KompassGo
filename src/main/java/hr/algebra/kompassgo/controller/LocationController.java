@@ -25,6 +25,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import hr.algebra.kompassgo.session.UserSession;
 
 import java.io.IOException;
 
@@ -33,8 +34,8 @@ public class LocationController {
 
     private static final Logger log = LoggerFactory.getLogger(LocationController.class);
 
-    // TODO: replace with the signed-in user once login exists
-    private static final int CURRENT_USER_ID = 2; // Ana Horvat from seedDB.sql
+    // used only when nobody is logged in (screen opened directly with --start=location-view)
+    private static final int DEMO_USER_ID = 2; // Ana Horvat from seedDB.sql
 
     private final LocationService service = LocationService.createDefault();
 
@@ -70,9 +71,9 @@ public class LocationController {
         hideError();
         try {
             if (selected == null) {
-                service.addLocation(CURRENT_USER_ID, nameField.getText(), addressField.getText());
+                service.addLocation(currentUserId(), nameField.getText(), addressField.getText());
             } else {
-                service.updateLocation(new Location(selected.getId(), CURRENT_USER_ID,
+                service.updateLocation(new Location(selected.getId(), currentUserId(),
                         nameField.getText(), addressField.getText()));
             }
             refreshTable();
@@ -117,7 +118,7 @@ public class LocationController {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/travel-view.fxml"));
             Parent root = loader.load();
             TravelController controller = loader.getController();
-            controller.init(service.getLocationsForUser(CURRENT_USER_ID), travelService);
+            controller.init(service.getLocationsForUser(currentUserId()), travelService);
 
             Stage stage = new Stage();
             stage.setTitle("Vrijeme putovanja");
@@ -132,9 +133,16 @@ public class LocationController {
     }
 
     private void refreshTable() {
-        locationTable.setItems(FXCollections.observableArrayList(service.getLocationsForUser(CURRENT_USER_ID)));
+        locationTable.setItems(FXCollections.observableArrayList(service.getLocationsForUser(currentUserId())));
         locationTable.refresh();
         clearForm();
+    }
+
+    // The logged-in user (SCRUM-104), or the demo user when nobody is logged in
+    private int currentUserId() {
+        return UserSession.getInstance().getCurrentUser()
+                .map(user -> user.getId())
+                .orElse(DEMO_USER_ID);
     }
 
     // "Odaberi" in a row: load that location into the form for editing
