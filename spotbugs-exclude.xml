@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Nalazi SpotBugs / Find Security Bugs koje smo pregledali i ocijenili kao false positive
+  ili kao prihvaceni rizik. Obrazlozenje za svaki je u docs/SIGURNOST.md.
+  Pravilo: iskljucuje se samo konkretna klasa + vrsta nalaza, nikad cijela kategorija bez razloga.
+-->
+<FindBugsFilter>
+
+    <!-- @FXML metode (initialize, onLogin, ...) poziva FXMLLoader preko refleksije, SpotBugs to ne vidi -->
+    <Match>
+        <Package name="hr.algebra.kompassgo.controller"/>
+        <Bug pattern="UPM_UNCALLED_PRIVATE_METHOD"/>
+    </Match>
+
+    <!-- SQL je konstanta iz klase, a vrijednosti idu kroz PreparedStatement.setInt -> nema SQL injectiona -->
+    <Match>
+        <Or>
+            <Class name="hr.algebra.kompassgo.repository.ActivityRepository"/>
+            <Class name="hr.algebra.kompassgo.repository.LocationRepository"/>
+        </Or>
+        <Method name="query"/>
+        <Bug pattern="SQL_INJECTION_JDBC"/>
+    </Match>
+
+    <!-- izvrsava SQL skripte (initDB/seedDB/resetDB) iz samog JAR-a, korisnik ih ne moze mijenjati -->
+    <Match>
+        <Class name="hr.algebra.kompassgo.util.DatabaseUtility"/>
+        <Method name="execSQL"/>
+        <Or>
+            <Bug pattern="SQL_INJECTION_JDBC"/>
+            <Bug pattern="SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE"/>
+        </Or>
+    </Match>
+
+    <!-- CRLF u logovima je rijesen centralno u logback.xml (%replace uklanja \r i \n iz svake poruke) -->
+    <Match>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+
+    <!-- namjerno dijeljeni objekti: singletoni (repozitorij, konekcija, konfiguracija) i entiteti koje dijele slojevi -->
+    <Match>
+        <Or>
+            <Bug pattern="EI_EXPOSE_REP"/>
+            <Bug pattern="EI_EXPOSE_REP2"/>
+            <Bug pattern="MS_EXPOSE_REP"/>
+        </Or>
+    </Match>
+
+    <!-- usporedba naziva lokacije bez obzira na velika/mala slova, nije sigurnosna provjera -->
+    <Match>
+        <Class name="hr.algebra.kompassgo.validation.UniqueNameRule"/>
+        <Bug pattern="IMPROPER_UNICODE"/>
+    </Match>
+
+</FindBugsFilter>

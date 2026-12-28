@@ -8,12 +8,13 @@ import hr.algebra.kompassgo.session.UserSession;
 import hr.algebra.kompassgo.validation.RegistrationForm;
 import hr.algebra.kompassgo.validation.RegistrationValidator;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 
 
-public class AccountFacade {
+public final class AccountFacade {
 
     private final RegistrationValidator validator;
     private final UserService userService;
@@ -56,7 +57,7 @@ public class AccountFacade {
         if (email == null || email.isBlank() || plainPassword == null || plainPassword.isEmpty()) {
             return Optional.empty();
         }
-        Optional<User> user = userService.authenticate(email.trim().toLowerCase(), plainPassword);
+        Optional<User> user = userService.authenticate(email.trim().toLowerCase(Locale.ROOT), plainPassword);
         user.ifPresent(session::login);
         return user;
     }

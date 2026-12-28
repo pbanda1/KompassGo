@@ -10,11 +10,14 @@ import org.slf4j.LoggerFactory;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public final class UserRepository implements IUserRepository {
 
     private static final Logger log = LoggerFactory.getLogger(UserRepository.class);
+
+
     private static final UserRepository INSTANCE = new UserRepository();
 
     /// STATEMENTS////
@@ -145,7 +148,7 @@ public final class UserRepository implements IUserRepository {
                 .prepareStatement(INSERT_USER, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getFirstName().trim());
             ps.setString(2, user.getLastName().trim());
-            ps.setString(3, user.getEmail().trim().toLowerCase());
+            ps.setString(3, user.getEmail().trim().toLowerCase(Locale.ROOT));
             ps.setString(4, user.getPasswordHash());
             ps.setString(5, user.getRole().name());
             ps.setString(6, user.getTravelMode().name());
@@ -170,7 +173,7 @@ public final class UserRepository implements IUserRepository {
         try (PreparedStatement ps = DatabaseUtility.getConnection().prepareStatement(UPDATE_USER)) {
             ps.setString(1, user.getFirstName().trim());
             ps.setString(2, user.getLastName().trim());
-            ps.setString(3, user.getEmail().trim().toLowerCase());
+            ps.setString(3, user.getEmail().trim().toLowerCase(Locale.ROOT));
             ps.setString(4, user.getRole().name());
             ps.setString(5, user.getTravelMode().name());
             ps.setInt(6, user.getId());

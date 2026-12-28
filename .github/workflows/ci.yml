@@ -41,3 +41,13 @@ jobs:
         with:
           name: surefire-reports
           path: target/surefire-reports/
+
+      # Izvjestaj SpotBugs + Find Security Bugs (skeniranje gotovog JAR-a)
+      - name: Upload security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotbugs-report
+          path: |
+            target/reports/spotbugs.html
+            target/spotbugsXml.xml
