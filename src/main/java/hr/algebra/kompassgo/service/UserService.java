@@ -7,6 +7,7 @@ import hr.algebra.kompassgo.repository.UserRepository;
 import hr.algebra.kompassgo.util.PasswordUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.Locale;
 
 import java.util.Optional;
 
@@ -14,8 +15,6 @@ import java.util.Optional;
 public final class UserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
-
-    private static UserService instance;
 
 
     private final IUserRepository userRepository;
@@ -29,11 +28,12 @@ public final class UserService {
     }
 
 
-    public static synchronized UserService getInstance() {
-        if (instance == null) {
-            instance = new UserService(UserRepository.getInstance());
-        }
-        return instance;
+private static final class Holder {
+    private static final UserService INSTANCE = new UserService(UserRepository.getInstance());
+}
+
+    public static UserService getInstance() {
+        return Holder.INSTANCE;
     }
 
     public User register(String firstName, String lastName, String email, String plainPassword) {
@@ -41,8 +41,7 @@ public final class UserService {
         requireNotBlank(lastName, "Last name");
         requireNotBlank(email, "E-mail");
         requireNotBlank(plainPassword, "Password");
-
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyExistsException(normalizedEmail);
         }

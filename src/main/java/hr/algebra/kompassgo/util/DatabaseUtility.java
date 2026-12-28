@@ -29,19 +29,22 @@ public final class DatabaseUtility {
     private DatabaseUtility() {
     }
 
+    private static final Object LOCK = new Object();
 
-    public static synchronized Connection getConnection() {
-        try {
-            if (instance == null || instance.isClosed()) {
-                AppConfig config = AppConfigUtility.getConfig();
-                instance = DriverManager.getConnection(config.getUrl(), config.getUsername(), config.getPassword());
-                log.info("Connected to database {}", config.getUrl());
+    public static Connection getConnection() {
+        synchronized (LOCK) {
+            try {
+                if (instance == null || instance.isClosed()) {
+                    AppConfig config = AppConfigUtility.getConfig();
+                    instance = DriverManager.getConnection(config.getUrl(), config.getUsername(), config.getPassword());
+                    log.info("Connected to database {}", config.getUrl());
+                }
+                return instance;
+            } catch (SQLException e) {
+                String msg = "Unsuccessful connection to database";
+                log.error(msg, e);
+                throw new DatabaseException(msg, e);
             }
-            return instance;
-        } catch (SQLException e) {
-            String msg = "Unsuccessful connection to database";
-            log.error(msg, e);
-            throw new DatabaseException(msg, e);
         }
     }
 

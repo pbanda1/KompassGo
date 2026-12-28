@@ -260,7 +260,9 @@ public class ActivityFormController {
     }
 
     private void close() {
-        ((Stage) nameField.getScene().getWindow()).close();
+        if (nameField.getScene().getWindow() instanceof Stage stage) {
+            stage.close();
+        }
     }
 
     private void showError(String message) {

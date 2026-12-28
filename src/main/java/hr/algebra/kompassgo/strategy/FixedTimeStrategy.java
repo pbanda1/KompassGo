@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter;
  *
  * <p>The activity happens exactly then; the schedule generator may not move it.
  */
-public class FixedTimeStrategy implements SchedulingPreference {
+public final class FixedTimeStrategy implements SchedulingPreference {
 
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd.MM. 'u' HH:mm");
 

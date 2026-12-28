@@ -22,7 +22,7 @@ import java.util.List;
  *
  * <p>{@link #createDefault()} is the one place where the real parts are put together.
  */
-public class ActivityService {
+public final class ActivityService {
 
     private final IActivityRepository repository;
     private final List<ValidationRule<Activity>> rules;

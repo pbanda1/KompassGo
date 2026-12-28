@@ -5,10 +5,13 @@ import hr.algebra.kompassgo.poco.AppConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
+import java.io.IOException;
 import java.io.InputStream;
 
 public final class ConfigParserUtility {
@@ -56,7 +59,7 @@ public final class ConfigParserUtility {
                 }
             };
             saxParser.parse(xml, handler);
-        } catch (Exception e) {
+        } catch (ParserConfigurationException | SAXException | IOException e) {
             String msg = "Error while parsing config XML file";
             log.error(msg, e);
             throw new XmlException(msg, e);

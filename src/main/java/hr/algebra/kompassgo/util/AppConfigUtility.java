@@ -12,12 +12,15 @@ public final class AppConfigUtility {
 
     private AppConfigUtility() {
     }
+    private static final Object LOCK = new Object();
 
-    public static synchronized AppConfig getConfig() {
-        if (instance == null) {
-            InputStream xml = AppConfigUtility.class.getResourceAsStream(CONFIG_PATH);
-            instance = ConfigParserUtility.parseConfig(xml);
+    public static  AppConfig getConfig() {
+        synchronized (LOCK) {
+            if (instance == null) {
+                InputStream xml = AppConfigUtility.class.getResourceAsStream(CONFIG_PATH);
+                instance = ConfigParserUtility.parseConfig(xml);
+            }
+            return instance;
         }
-        return instance;
     }
 }
