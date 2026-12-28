@@ -13,6 +13,14 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>25.0.5</javafx.version>
         <junit.version>5.12.1</junit.version>
+        <mockito.version>5.25.0</mockito.version>
+        <testfx.version>4.0.18</testfx.version>
+        <jacoco.version>0.8.16</jacoco.version>
+        <!-- prag pokrivenosti za jacoco:check (0.80 = 80 %) -->
+        <coverage.minimum>0.80</coverage.minimum>
+        <!-- false dok cijeli tim ne napise testove: izvjestaj se radi, build ne pada.
+             Kad svi dodaju testove, staviti true (zahtjev: >= 80 %). -->
+        <coverage.haltOnFailure>false</coverage.haltOnFailure>
     </properties>
 
     <dependencies>
@@ -55,6 +63,28 @@
             <version>5.12.1</version>
             <scope>test</scope>
         </dependency>
+        <!-- Mockito - lazni objekti (mock) za unit testove -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- TestFX - testovi JavaFX ekrana (klik, upis teksta, provjera labela) -->
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-junit5</artifactId>
+            <version>${testfx.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
@@ -72,10 +102,97 @@
                     <release>25</release>
                 </configuration>
             </plugin>
+            <!-- daje svojstvo ${org.mockito:mockito-core:jar} = putanja do Mockito jara (za -javaagent) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.5.4</version>
+                <configuration>
+                    <!-- @{argLine} = JaCoCo agent, -javaagent = Mockito (mockanje final klasa bez upozorenja na novim JDK-ovima) -->
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off
+                        --add-opens javafx.graphics/com.sun.javafx.application=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+
+            <!-- JaCoCo - mjerenje pokrivenosti koda testovima -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <excludes>
+                        <!-- samo pokrece JavaFX aplikaciju (main/start), nema logike za testirati -->
+                        <exclude>hr/algebra/kompassgo/App.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <!-- 1) prije testova: ukljuci JaCoCo agent (puni @{argLine}) -->
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <!-- 2) mvn verify: HTML izvjestaj u target/site/jacoco/index.html -->
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <!-- 3) mvn verify: build pada ako je pokrivenost ispod 80 % -->
+                    <execution>
+                        <id>check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <haltOnFailure>${coverage.haltOnFailure}</haltOnFailure>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>CLASS</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${coverage.minimum}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>METHOD</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${coverage.minimum}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${coverage.minimum}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${coverage.minimum}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.openjfx</groupId>
